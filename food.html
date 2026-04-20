@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodVerse Pro | Ultimate Encyclopedia</title>
+    <link href="C:\Users\pulab\Desktop\trial\styles.css" rel="styles.css">
+    <style>
+        :root {
+            --primary: #ff4757;
+            --accent: #2ed573;
+            --warning: #ffa502;
+            --drink: #3b82f6;
+            --bg: #050505;
+            --card: #121214;
+            --border: #27272a;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            color: #fff;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .container { width: 100%; max-width: 800px; }
+
+        .header-section { text-align: center; margin-bottom: 40px; }
+        .header-section h1 { font-size: 3.5rem; margin: 0; letter-spacing: -2px; }
+        .header-section span { color: var(--primary); transition: color 0.3s; }
+
+        .search-container {
+            background: var(--card);
+            padding: 10px;
+            border-radius: 25px;
+            border: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 0 30px rgba(255, 71, 87, 0.1);
+            transition: 0.3s;
+        }
+        .search-container:focus-within { border-color: var(--primary); box-shadow: 0 0 30px rgba(255, 71, 87, 0.2); }
+
+        input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 15px;
+            font-size: 1.2rem;
+            outline: none;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 35px;
+            border-radius: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+        #content-wrapper { display: none; margin-top: 40px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .main-card {
+            background: var(--card);
+            border-radius: 35px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-top: 5px solid var(--primary);
+            transition: border-color 0.3s;
+        }
+
+        .content-padding { padding: 40px; }
+
+        .title-row { display: flex; justify-content: space-between; align-items: center; }
+        .category-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px; color: var(--primary); font-weight: 800; transition: color 0.3s; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: #1a1a1d;
+            padding: 15px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+        .stat-card small { color: #71717a; display: block; margin-bottom: 5px; text-transform: uppercase; font-size: 0.7rem; }
+        .stat-card b { color: var(--accent); font-size: 1rem; }
+
+        .tip-box {
+            background: rgba(46, 213, 115, 0.1);
+            border-left: 5px solid var(--accent);
+            padding: 20px;
+            margin-top: 30px;
+            border-radius: 10px;
+        }
+
+        #error-msg { text-align: center; color: var(--primary); margin-top: 20px; display: none; } */
+    </style> 
+</head>
+<body>
+
+    <div class="container">
+        <div class="header-section">
+            <h1>FOOD<span>VERSE</span> PRO</h1>
+            <p>Dishes, Snacks, and Drinks — All in one place.</p>
+        </div>
+
+        <div class="search-container">
+            <input type="text" id="userInput" placeholder="Try 'Chole Bhature', 'Pizza', or 'Maaza'...">
+            <button onclick="fetchFood()">Analyze</button>
+        </div>
+        <p id="error-msg">❌ We haven't indexed that item yet. Try another!</p>
+
+        <div id="content-wrapper">
+            <div class="main-card" id="mainCard">
+                <div class="content-padding">
+                    <div class="category-label" id="resCat">Category</div>
+                    <div class="title-row">
+                        <h2 id="resName" style="font-size: 2.5rem; margin: 10px 0; text-transform: capitalize;">Name</h2>
+                        <div id="resRating" style="font-size: 1.5rem; color: var(--warning);">★ 4.9</div>
+                    </div>
+                    <p id="resDesc" style="color: #a1a1aa; line-height: 1.6; font-size: 1.1rem;"></p>
+
+                    <div class="stats-grid">
+                        <div class="stat-card"><small id="stat1Label">Calories</small><b id="resStat1">-</b></div>
+                        <div class="stat-card"><small>Best With</small><b id="resStat2">-</b></div>
+                        <div class="stat-card"><small id="stat3Label">Prep Time</small><b id="resStat3">-</b></div>
+                        <div class="stat-card"><small>Taste Profile</small><b id="resStat4">-</b></div>
+                    </div>
+
+                    <div class="tip-box">
+                        <b id="tipLabel" style="color: var(--accent);">CHEF'S SECRET:</b>
+                        <p id="resTip" style="margin: 5px 0 0 0;"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+     <script src="script.js">
+    
+        const foodDB = {
+            "chole bhature": { cat: "Indian Main", desc: "A beloved North Indian dish featuring spicy chickpeas and fluffy deep-fried bread.", cal: "450-600 kcal", pair: "Lassi & Pickle", prep: "45 Mins", taste: "Spicy & Tangy", tip: "For the softest bhaturas, add a little curd to your dough and let it rest for 2 hours.", rating: "★ 4.9" },
+            "chole kulche": { cat: "Street Food", desc: "Tangy dried peas served with soft, fermented flatbread. The soul of Delhi street food.", cal: "350 kcal", pair: "Onion & Green Chili", prep: "20 Mins", taste: "Tangy & Zesty", tip: "Add plenty of lemon and finely chopped ginger to the chole for that authentic street flavor.", rating: "★ 4.8" },
+            "pizza": { cat: "Fast Food", desc: "Iconic flatbread topped with tomato, cheese, and endless possibilities.", cal: "285 kcal/slice", pair: "Garlic Bread", prep: "25 Mins", taste: "Cheesy & Herbal", tip: "Don't overload the center with toppings, or the crust will become soggy.", rating: "★ 4.8" },
+            "burger": { cat: "Fast Food", desc: "A juicy patty nestled between toasted buns with fresh greens.", cal: "500-700 kcal", pair: "Fries", prep: "15 Mins", taste: "Savory", tip: "Toast the inner side of your buns with butter to create a moisture barrier.", rating: "★ 4.7" },
+            "pasta": { cat: "Italian", desc: "Boiled dough shapes tossed in creamy, tangy, or spicy sauces.", cal: "350 kcal", pair: "Garlic Bread", prep: "20 Mins", taste: "Creamy / Tangy", tip: "Always save a cup of pasta water to mix with the sauce for a perfect silky texture.", rating: "★ 4.6" },
+            "dosa": { cat: "South Indian", desc: "A thin, crispy crepe made from fermented rice and lentil batter.", cal: "160 kcal", pair: "Sambar & Chutney", prep: "15 Mins", taste: "Savory", tip: "Splash water on the tawa before spreading batter to control the temperature.", rating: "★ 4.9" },
+            "pav-bhaaji": { cat: "Street Food", desc: "Spicy mashed vegetable curry served with butter-toasted bread rolls.", cal: "400 kcal", pair: "Masala Onion", prep: "30 Mins", taste: "Spicy & Buttery", tip: "Add a dollop of butter on top just before serving to enhance the flavor.", rating: "★ 4.8" },
+            "noodles": { cat: "Asian", desc: "Stir-fried flour strings with veggies and savory soy-based sauces.", cal: "380 kcal", pair: "Chili Vinegar", prep: "15 Mins", taste: "Umami", tip: "Boil noodles only 80% through so they stay firm during the final stir-fry.", rating: "★ 4.5" },
+            "spring roll": { cat: "Snack", desc: "Crispy fried rolls filled with seasoned minced vegetables.", cal: "150 kcal/pc", pair: "Schezwan Sauce", prep: "30 Mins", taste: "Crunchy", tip: "Use a cornstarch slurry to seal the edges so they don't open while frying.", rating: "★ 4.4" },
+            "sandwich": { cat: "Quick Snack", desc: "Versatile slices of bread with fresh or grilled fillings.", cal: "250 kcal", pair: "Potato Chips", prep: "10 Mins", taste: "Fresh", tip: "Butter both sides of the bread before grilling for a perfectly even gold color.", rating: "★ 4.3" },
+            "momos": { cat: "Street Snack", desc: "Steamed dumplings with savory fillings. A Himalayan treasure.", cal: "35 kcal/pc", pair: "Red Chili Chutney", prep: "40 Mins", taste: "Garlicky", tip: "The dough should be rolled very thin for the best texture.", rating: "★ 4.7" },
+            "maggie": { cat: "Quick Snack", desc: "The legendary 2-minute instant masala noodles.", cal: "310 kcal", pair: "Cheese / Egg", prep: "5 Mins", taste: "Masala Bliss", tip: "Add a pinch of extra Garam Masala and sautéed onions for a 'Pahadi' style taste.", rating: "★ 5.0" },
+            "samosa": { cat: "Tea Snack", desc: "Triangular pastry filled with spiced potatoes and peas.", cal: "250 kcal", pair: "Masala Chai", prep: "50 Mins", taste: "Crunchy & Spicy", tip: "Fry on low heat for 15-20 minutes to ensure a bubbly, crispy crust.", rating: "★ 4.8" },
+            "coca-cola": { cat: "Beverage", desc: "The world's most iconic carbonated cola drink.", cal: "140 kcal/can", pair: "Burger / Pizza", prep: "Serve Chilled", taste: "Sweet & Fizzy", tip: "Best served at exactly 3°C for the ultimate refreshing fizz.", rating: "★ 4.8", isDrink: true },
+            "pepsi": { cat: "Beverage", desc: "A refreshing carbonated cola with a slightly sweeter profile.", cal: "150 kcal/can", pair: "Fast Food", prep: "Serve Chilled", taste: "Caramel Sweet", tip: "Try it with a slice of lemon to balance the sweetness.", rating: "★ 4.7", isDrink: true },
+            "maaza": { cat: "Mango Drink", desc: "India's favorite thick and juicy mango fruit drink.", cal: "120 kcal", pair: "Spicy Snacks", prep: "Shake Well", taste: "Rich Mango", tip: "It tastes best when ice-cold. Use it to make quick mango popsicles!", rating: "★ 4.9", isDrink: true },
+            "sprite": { cat: "Beverage", desc: "A crisp, clean, lemon-lime flavored caffeine-free soda.", cal: "140 kcal", pair: "Biryani", prep: "Serve Chilled", taste: "Lemon-Lime", tip: "Great for settling a heavy stomach after a big meal.", rating: "★ 4.6", isDrink: true },
+            "diet coke": { cat: "Beverage", desc: "The sugar-free version of the classic Coca-Cola.", cal: "0 kcal", pair: "Guilt-free meals", prep: "Serve Chilled", taste: "Light Cola", tip: "A favorite for those watching calories without sacrificing the fizz.", rating: "★ 4.5", isDrink: true },
+            "fruiti": { cat: "Mango Drink", desc: "The classic 'Fresh n Juicy' mango nectar in a tetra pack.", cal: "100 kcal", pair: "Travel Snacks", prep: "Instant", taste: "Sweet Mango", tip: "Freeze the tetra pack slightly for a slushy mango experience.", rating: "★ 4.7", isDrink: true },
+            "litchi": { cat: "Fruit Drink", desc: "A sweet and floral-scented drink made from fresh litchis.", cal: "110 kcal", pair: "Summer Food", prep: "Serve Chilled", taste: "Floral & Sweet", tip: "Mix with a bit of mint and soda for a quick non-alcoholic mocktail.", rating: "★ 4.8", isDrink: true }
+        };
+
+        function fetchFood() {
+            const val = document.getElementById('userInput').value.toLowerCase().trim();
+            const wrapper = document.getElementById('content-wrapper');
+            const error = document.getElementById('error-msg');
+            const mainCard = document.getElementById('mainCard');
+
+            if (foodDB[val]) {
+                const item = foodDB[val];
+                document.getElementById('resName').innerText = val;
+                document.getElementById('resCat').innerText = item.cat;
+                document.getElementById('resDesc').innerText = item.desc;
+                document.getElementById('resStat1').innerText = item.cal;
+                document.getElementById('resStat2').innerText = item.pair;
+                document.getElementById('resStat3').innerText = item.prep;
+                document.getElementById('resStat4').innerText = item.taste;
+                document.getElementById('resTip').innerText = item.tip;
+                document.getElementById('resRating').innerText = item.rating;
+
+                if (item.isDrink) {
+                    document.getElementById('stat1Label').innerText = "Sugar/Calories";
+                    document.getElementById('stat3Label').innerText = "Serving";
+                    document.getElementById('tipLabel').innerText = "DRINKING TIP:";
+                    document.body.style.setProperty('--primary', '#3b82f6');
+                } else {
+                    document.getElementById('stat1Label').innerText = "Calories";
+                    document.getElementById('stat3Label').innerText = "Prep Time";
+                    document.getElementById('tipLabel').innerText = "CHEF'S SECRET:";
+                    document.body.style.setProperty('--primary', '#ff4757');
+                }
+
+                wrapper.style.display = 'block';
+                error.style.display = 'none';
+                window.scrollTo({ top: wrapper.offsetTop, behavior: 'smooth' });
+            } else {
+                wrapper.style.display = 'none';
+                error.style.display = 'block';
+            }
+        }
+    </script> 
+</body>
+</html>
